@@ -45,7 +45,7 @@ def main() -> None:
     for i, r in enumerate(results, start=1):
         print(f"{i}. {r.get('product_name')}  (brand={r.get('brand')}, category_l1={r.get('category_l1')})")
         score = r.get('score')
-        print(f"   similarity: {score:.4f if score else 'None'}")
+        print(f"   similarity: {score:.4f if score is not None else 'None'}")
         print()
 
 

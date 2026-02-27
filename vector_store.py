@@ -95,6 +95,11 @@ def init_db() -> None:
 # Write
 # ---------------------------------------------------------------------------
 
+def _vector_literal(vec: list[float]) -> str:
+    """Convert a Python list of floats to a pgvector string literal, e.g. '[0.1,0.2,0.3]'."""
+    return "[" + ",".join(f"{x:.8f}" for x in vec) + "]"
+
+
 def upsert_products(products: list[ProductRecord], embeddings: list[list[float]]) -> None:
     """Insert or update products with their embeddings."""
     assert len(products) == len(embeddings), "products/embeddings length mismatch"
@@ -161,6 +166,7 @@ def semantic_search(
         language: str
     """
     where_clauses = []
+    embedding_literal = _vector_literal(query_embedding)
     params: dict = {"top_k": top_k}
 
     if filters:
@@ -201,14 +207,15 @@ def semantic_search(
             img_url,
             language,
             embeddable_text,
-            1 - (embedding <=> :embedding::vector) AS score
+            1 - (embedding <=> '{embedding_literal}'::vector) AS score
         FROM products
         {where_sql}
-        ORDER BY embedding <=> :embedding::vector
+        ORDER BY embedding <=> '{embedding_literal}'::vector
         LIMIT :top_k
     """)
 
     with Session() as session:
+        session.execute(text("SET LOCAL ivfflat.probes = 10"))
         rows = session.execute(sql, params).fetchall()
 
     return [dict(r._mapping) for r in rows]

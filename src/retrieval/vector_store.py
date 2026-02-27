@@ -135,8 +135,8 @@ def semantic_search(
     filters: Optional[dict] = None,
 ) -> list[dict]:
     where_clauses = []
-    embedding_param = _vector_literal(query_embedding)
-    params: dict = {"embedding": embedding_param, "top_k": top_k}
+    embedding_literal = _vector_literal(query_embedding)
+    params: dict = {"top_k": top_k}
 
     if filters:
         if "max_price" in filters:
@@ -176,14 +176,15 @@ def semantic_search(
             img_url,
             language,
             embeddable_text,
-            1 - (embedding <=> CAST(:embedding AS vector)) AS score
+            1 - (embedding <=> '{embedding_literal}'::vector) AS score
         FROM products
         {where_sql}
-        ORDER BY embedding <=> CAST(:embedding AS vector)
+        ORDER BY embedding <=> '{embedding_literal}'::vector
         LIMIT :top_k
     """)
 
     with Session() as session:
+        session.execute(text("SET LOCAL ivfflat.probes = 10"))
         rows = session.execute(sql, params).fetchall()
 
     return [dict(r._mapping) for r in rows]
