@@ -1,0 +1,54 @@
+# Ankorstore Marketplace RAG — Cursor Rules
+# This file gives Cursor agent mode full context on the project architecture.
+
+## Project
+Two-sided marketplace product search RAG (retailers + brands).
+Dataset: Jumia-format product catalog CSV (B2C dataset used as proxy for B2B MVP).
+Stack: Python 3.11+, FastAPI, pgvector, OpenAI embeddings, Cohere rerank.
+
+## Architecture (pipeline order)
+1. src/ingestion/loader.py      → CSV → ProductRecord (dataclass)
+2. src/ingestion/enricher.py    → ProductRecord → embeddable_text (bilingual EN+FR)
+3. src/embedding/embedder.py    → text → float[1536] via text-embedding-3-small
+4. src/retrieval/vector_store.py → pgvector upsert + semantic search
+5. src/retrieval/bm25.py        → BM25Okapi sparse index (in-memory)
+6. src/retrieval/hybrid.py      → RRF fusion of dense + sparse
+7. src/reranking/reranker.py    → Cohere rerank-multilingual-v3.0
+8. src/generation/prompts.py    → retailer / brand prompt templates
+9. src/generation/chain.py      → full pipeline orchestrator
+10. src/api/main.py             → FastAPI POST /search endpoint
+11. src/eval/metrics.py         → NDCG, MRR, Recall@K
+12. src/eval/run_eval.py        → eval harness
+
+## Key data types
+ProductRecord (dataclass in loader.py):
+  product_id, product_name, brand, price (float), old_price, discount_pct,
+  is_discounted, seller_rating, num_reviews, category_l1/l2/l3,
+  specific_category, is_jumia_store, img_url, language, embeddable_text
+
+SearchRequest (Pydantic in api/main.py):
+  query, user_type ("retailer"|"brand"), filters (SearchFilters), brand_name
+
+## Coding conventions
+- Type hints everywhere
+- Docstrings on all public functions
+- Logging via logging module (not print)
+- dotenv for all secrets (never hardcode API keys)
+- Pydantic v2 models in the API layer
+- Tests in tests/ directory using pytest
+
+## Environment variables (.env)
+OPENAI_API_KEY, COHERE_API_KEY, DATABASE_URL, EMBEDDING_MODEL,
+EMBEDDING_DIMS, LLM_MODEL, RETRIEVAL_TOP_K, RERANK_TOP_N
+
+## Run commands
+pip install -r requirements.txt
+python -m src.ingestion.loader --csv data/raw/products.csv
+python -m src.embedding.embedder
+uvicorn src.api.main:app --reload
+python -m src.eval.run_eval
+
+## Two-sided logic
+- Retailer queries: filter-aware (price, stock, discount), optimize for conversion
+- Brand queries: visibility analysis, position in results, keyword gap detection
+- user_type="retailer" is the default and primary MVP use case

@@ -1,0 +1,58 @@
+[
+  {
+    "query": "diffuseur électrique parfum maison",
+    "user_type": "retailer",
+    "relevant_product_ids": ["GR595FF0GVDZ0NAFAMZ", "BR146FF10VQZWNAFAMZ"],
+    "filters": {},
+    "note": "Core FR query — should surface electric air fresheners"
+  },
+  {
+    "query": "automatic air freshener dispenser",
+    "user_type": "retailer",
+    "relevant_product_ids": ["BR146FF10VQZWNAFAMZ"],
+    "filters": {},
+    "note": "EN equivalent of above"
+  },
+  {
+    "query": "diffuseur brait recharge",
+    "user_type": "retailer",
+    "relevant_product_ids": ["BR146FF10VQZWNAFAMZ"],
+    "filters": {},
+    "note": "Brand + product type combo"
+  },
+  {
+    "query": "désodorisant promotionnel moins de 40 TND",
+    "user_type": "retailer",
+    "relevant_product_ids": ["GR595FF0GVDZ0NAFAMZ", "BR146FF10VQZWNAFAMZ"],
+    "filters": {"max_price": 40},
+    "note": "Price filter + FR query"
+  },
+  {
+    "query": "air freshener with free refill",
+    "user_type": "retailer",
+    "relevant_product_ids": ["GR595FF0GVDZ0NAFAMZ", "BR146FF10VQZWNAFAMZ"],
+    "filters": {},
+    "note": "Semantic — 'free refill' described in product name"
+  },
+  {
+    "query": "produit Green World maison",
+    "user_type": "retailer",
+    "relevant_product_ids": ["GR595FF0GVDZ0NAFAMZ"],
+    "filters": {"brand": "Green World"},
+    "note": "Brand-filtered query"
+  },
+  {
+    "query": "discount home fragrance products",
+    "user_type": "retailer",
+    "relevant_product_ids": ["GR595FF0GVDZ0NAFAMZ", "BR146FF10VQZWNAFAMZ"],
+    "filters": {"is_discounted": true},
+    "note": "Discount filter"
+  },
+  {
+    "query": "freshener linge frais",
+    "user_type": "retailer",
+    "relevant_product_ids": ["BR146FF10VQZWNAFAMZ"],
+    "filters": {},
+    "note": "Mixed EN/FR — 'senteur linge frais' is in product name"
+  }
+]
