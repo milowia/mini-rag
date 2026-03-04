@@ -1,7 +1,7 @@
 """
 Quick manual test script:
 
-Embeds the query 'produits ménagers écologiques' and runs a pgvector similarity
+Embeds the query 'gift for kids' and runs a pgvector similarity
 search against the products table, returning the top 5 matches.
 
 Usage:
@@ -30,7 +30,7 @@ def main() -> None:
     from src.embedding.embedder import embed_query
     from src.retrieval.vector_store import semantic_search
 
-    query = "produits ménagers écologiques"
+    query = "gift for kids"
     print(f"Query: {query!r}")
 
     # 1) Embed the query
@@ -45,7 +45,7 @@ def main() -> None:
     for i, r in enumerate(results, start=1):
         print(f"{i}. {r.get('product_name')}  (brand={r.get('brand')}, category_l1={r.get('category_l1')})")
         score = r.get('score')
-        print(f"   similarity: {score:.4f if score is not None else 'None'}")
+        print(f"   similarity: {f'{score:.4f}' if score is not None else 'None'}")
         print()
 
 

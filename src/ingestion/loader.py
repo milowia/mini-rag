@@ -165,7 +165,7 @@ def load_csv(csv_path: str | Path, limit: Optional[int] = None) -> list[ProductR
             specific_category=specific_category,
             is_jumia_store=_parse_bool(row.get("jumia_store", False)),
             img_url=str(row.get("img", "")).strip(),
-            language=_detect_language(name),
+            language="fr",  # skip detection, default to fr for Tunisian market,
         )
         records.append(rec)
 
