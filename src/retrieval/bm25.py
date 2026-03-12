@@ -14,6 +14,8 @@ from typing import Optional
 
 from rank_bm25 import BM25Okapi
 
+from src.retrieval.vector_store import get_all_texts
+
 log = logging.getLogger(__name__)
 
 STOPWORDS = {
@@ -23,6 +25,8 @@ STOPWORDS = {
     # FR
     "un", "une", "le", "la", "les", "de", "du", "des", "et", "ou", "en",
     "pour", "avec", "est", "sont", "ce", "cette", "il", "elle", "par",
+    # extra FR for pricing / generic terms
+    "pas", "cher", "sans",
 }
 
 
@@ -75,4 +79,22 @@ class BM25Index:
 
 
 bm25_index = BM25Index()
+
+
+def build_bm25_index_from_db() -> BM25Index:
+    """
+    Load all product embeddable texts from the database and build the
+    global BM25 index in memory.
+
+    Returns the global ``bm25_index`` instance for convenience.
+    """
+    id_text_pairs = get_all_texts()
+    if not id_text_pairs:
+        log.warning("No products found in database when building BM25 index")
+        bm25_index.index = None
+        bm25_index.product_ids = []
+        return bm25_index
+
+    bm25_index.build(id_text_pairs)
+    return bm25_index
 
